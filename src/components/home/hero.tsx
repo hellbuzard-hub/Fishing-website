@@ -5,7 +5,7 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Compass } from "lucide-react";
 
-export function Hero() {
+export function Hero({ freeShippingLabel }: { freeShippingLabel: string }) {
   const reduce = useReducedMotion();
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: reduce ? 0 : 18 },
@@ -42,7 +42,7 @@ export function Hero() {
           </motion.div>
           <motion.dl {...rise(0.32)} className="mt-10 grid max-w-md grid-cols-3 gap-4 text-center">
             {[
-              ["Free", "shipping $50+"],
+              ["Free", `shipping ${freeShippingLabel}+`],
               ["30-day", "easy returns"],
               ["Pro", "tested gear"],
             ].map(([a, b]) => (

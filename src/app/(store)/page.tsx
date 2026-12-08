@@ -4,6 +4,8 @@ import { Hero } from "@/components/home/hero";
 import { QuickFinder } from "@/components/home/quick-finder";
 import { ProductGrid } from "@/components/product/product-grid";
 import { getFeaturedProducts } from "@/lib/data/catalog";
+import { env } from "@/lib/env";
+import { formatCents } from "@/lib/money";
 
 const CATEGORY_TILES = [
   { href: "/shop?type=BRAIDED", title: "Braided", copy: "Zero stretch, max sensitivity", img: "/products/bluewater-x9-braid-1.svg" },
@@ -14,10 +16,11 @@ const CATEGORY_TILES = [
 
 export default async function HomePage() {
   const featured = await getFeaturedProducts(6);
+  const freeShipping = formatCents(env("FREE_SHIPPING_THRESHOLD_CENTS")).replace(/\.00$/, "");
 
   return (
     <>
-      <Hero />
+      <Hero freeShippingLabel={freeShipping} />
       <QuickFinder />
 
       <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6" aria-labelledby="cat-title">
@@ -66,7 +69,7 @@ export default async function HomePage() {
       <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
         <ul className="grid gap-4 rounded-3xl bg-white p-6 shadow-card ring-1 ring-slate-200 sm:grid-cols-3">
           {[
-            { icon: Truck, title: "Free shipping over $50", copy: "Flat-rate shipping on everything else." },
+            { icon: Truck, title: `Free shipping over ${freeShipping}`, copy: "Flat-rate shipping on everything else." },
             { icon: RotateCcw, title: "30-day returns", copy: "Unopened gear, no questions asked." },
             { icon: ShieldCheck, title: "Secure checkout", copy: "Payments processed by Stripe." },
           ].map(({ icon: Icon, title, copy }) => (

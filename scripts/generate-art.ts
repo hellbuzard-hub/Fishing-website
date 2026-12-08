@@ -149,4 +149,9 @@ for (const p of products) {
   writeFileSync(join(root, "products", `${p.slug}-1.svg`), art(p, false));
   writeFileSync(join(root, "products", `${p.slug}-2.svg`), art(p, true));
 }
-console.log(`✓ Wrote ${products.length * 2} product images + 2 textures to /public`);
+// Fallback image for products saved without one.
+writeFileSync(
+  join(root, "products", "placeholder.svg"),
+  frame("#dfe7ef", `<circle cx="300" cy="300" r="120" fill="none" stroke="#9fb3c8" stroke-width="10"/><path d="M250 250c40 10 60 50 60 90 0 25-15 40-35 40s-30-15-28-30" fill="none" stroke="#ff6b0f" stroke-width="14" stroke-linecap="round"/>`),
+);
+console.log(`✓ Wrote ${products.length * 2 + 1} product images + 2 textures to /public`);

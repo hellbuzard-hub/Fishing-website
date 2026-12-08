@@ -65,6 +65,7 @@ const nextConfig: NextConfig = {
       // Never cache authenticated/admin surfaces in shared caches.
       { source: "/admin/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
       { source: "/account/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+      { source: "/checkout/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
     ];
   },
 };

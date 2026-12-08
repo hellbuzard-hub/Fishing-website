@@ -104,7 +104,14 @@ export function ProductCard({ product, priority = false }: { product: ProductDTO
         </div>
       </div>
 
-      <QuickViewModal product={product} open={quickView} onClose={() => setQuickView(false)} />
+      {/* keyed so it opens on the variant currently chosen on the card */}
+      <QuickViewModal
+        key={variant.id}
+        product={product}
+        initialVariantId={variant.id}
+        open={quickView}
+        onClose={() => setQuickView(false)}
+      />
     </motion.article>
   );
 }

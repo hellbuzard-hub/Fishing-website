@@ -19,12 +19,16 @@ export function QuickViewModal({
   product,
   open,
   onClose,
+  initialVariantId,
 }: {
   product: ProductDTO;
   open: boolean;
   onClose: () => void;
+  initialVariantId?: string;
 }) {
-  const [variant, setVariant] = useState(() => defaultVariant(product.variants));
+  const [variant, setVariant] = useState(
+    () => product.variants.find((v) => v.id === initialVariantId) ?? defaultVariant(product.variants),
+  );
   const [qty, setQty] = useState(1);
   const [imageIdx, setImageIdx] = useState(0);
   const dialogRef = useRef<HTMLDivElement>(null);

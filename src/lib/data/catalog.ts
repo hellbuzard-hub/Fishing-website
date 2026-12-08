@@ -138,6 +138,7 @@ export async function searchProducts(query: CatalogQuery): Promise<CatalogResult
     variantFilter.OR = query.color.map((c) => ({ color: { equals: c, mode: "insensitive" as const } }));
   }
 
+  const q = query.q?.replace(/[\\%_]/g, "\\$&");
   const where: Prisma.ProductWhereInput = {
     active: true,
     variants: { some: variantFilter },
@@ -146,10 +147,11 @@ export async function searchProducts(query: CatalogQuery): Promise<CatalogResult
     ...(query.species.length && { species: { hasSome: query.species } }),
     ...(query.clarity.length && { waterClarity: { hasSome: query.clarity } }),
     ...(query.q && {
+      // Escape LIKE wildcards so "%" or "_" are searched literally (Postgres' default escape char is "\").
       OR: [
-        { name: { contains: query.q, mode: "insensitive" as const } },
-        { tagline: { contains: query.q, mode: "insensitive" as const } },
-        { description: { contains: query.q, mode: "insensitive" as const } },
+        { name: { contains: q, mode: "insensitive" as const } },
+        { tagline: { contains: q, mode: "insensitive" as const } },
+        { description: { contains: q, mode: "insensitive" as const } },
       ],
     }),
   };

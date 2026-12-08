@@ -29,7 +29,19 @@ export type CartAction =
   | { type: "add"; line: CartLine }
   | { type: "setQty"; variantId: string; quantity: number }
   | { type: "remove"; variantId: string }
-  | { type: "clear" };
+  | { type: "clear" }
+  | { type: "sync"; priced: ServerLine[] };
+
+/** Shape returned by /api/cart/validate (subset). */
+export type ServerLine = {
+  variantId: string;
+  slug: string;
+  productName: string;
+  variantName: string;
+  image: string;
+  unitPriceCents: number;
+  quantity: number;
+};
 
 const clampQty = (n: number) => Math.max(1, Math.min(MAX_QTY_PER_LINE, Math.floor(n)));
 
@@ -55,6 +67,26 @@ export function cartReducer(state: CartLine[], action: CartAction): CartLine[] {
       return state.filter((l) => l.variantId !== action.variantId);
     case "clear":
       return [];
+    case "sync": {
+      // Replace display snapshots with server truth; drop lines the server
+      // no longer sells. Keep the shopper's line order.
+      const byId = new Map(action.priced.map((l) => [l.variantId, l]));
+      return state.flatMap((l) => {
+        const s = byId.get(l.variantId);
+        if (!s) return [];
+        return [
+          {
+            ...l,
+            slug: s.slug,
+            productName: s.productName,
+            variantName: s.variantName,
+            image: /^\/[\w\-./]+$/.test(s.image) ? s.image : l.image,
+            priceCents: s.unitPriceCents,
+            quantity: clampQty(s.quantity),
+          },
+        ];
+      });
+    }
   }
 }
 

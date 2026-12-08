@@ -85,12 +85,12 @@ export const products: SeedProduct[] = [
     featured: true,
     artColor: "#3f6b3a",
     variants: [
-      ...lineVariants("DL8-GRN", [[20, 2499], [30, 2699], [50, 2999], [65, 3299]], {
+      ...lineVariants("DL8-GRN", [[20, 1999], [30, 1999], [50, 2199], [65, 2399]], {
         lengthYds: 150,
         color: "Moss Green",
         colorHex: "#3f6b3a",
       }),
-      ...lineVariants("DL8-HV", [[20, 2499], [30, 2699], [50, 2999]], {
+      ...lineVariants("DL8-HV", [[20, 1999], [30, 1999], [50, 2199]], {
         lengthYds: 150,
         color: "Hi-Vis Yellow",
         colorHex: "#e6e033",
@@ -108,7 +108,7 @@ export const products: SeedProduct[] = [
     species: ["WALLEYE", "TROUT", "BASS"],
     waterClarity: ["CLEAR", "STAINED"],
     artColor: "#6b7280",
-    variants: lineVariants("FW4-GRY", [[6, 1799], [10, 1899], [15, 1999], [20, 2199]], {
+    variants: lineVariants("FW4-GRY", [[6, 1499], [10, 1499], [15, 1599], [20, 1599]], {
       lengthYds: 150,
       color: "Smoke Gray",
       colorHex: "#6b7280",
@@ -125,7 +125,7 @@ export const products: SeedProduct[] = [
     species: ["SALTWATER"],
     waterClarity: ["CLEAR", "STAINED"],
     artColor: "#1e5aa8",
-    variants: lineVariants("BX9-BLU", [[20, 3499], [30, 3699], [50, 3999], [65, 4499]], {
+    variants: lineVariants("BX9-BLU", [[20, 3299], [30, 3499], [50, 3699], [65, 3999]], {
       lengthYds: 300,
       color: "Ocean Blue",
       colorHex: "#1e5aa8",
@@ -146,7 +146,7 @@ export const products: SeedProduct[] = [
     waterClarity: ["CLEAR"],
     featured: true,
     artColor: "#cfe8f3",
-    variants: lineVariants("GHL-CLR", [[4, 1999], [6, 1999], [8, 2199], [10, 2299], [12, 2399], [15, 2599], [20, 2799]], {
+    variants: lineVariants("GHL-CLR", [[4, 1999], [6, 1999], [8, 2099], [10, 2199], [12, 2299], [15, 2599], [20, 2999]], {
       lengthYds: 200,
       color: "Clear",
       colorHex: "#cfe8f3",
@@ -183,12 +183,12 @@ export const products: SeedProduct[] = [
     waterClarity: ["CLEAR", "STAINED"],
     artColor: "#9fb8a8",
     variants: [
-      ...lineVariants("THM-CLR", [[4, 899], [6, 899], [8, 999], [10, 999], [12, 1099]], {
+      ...lineVariants("THM-CLR", [[4, 749], [6, 749], [8, 749], [10, 799], [12, 799]], {
         lengthYds: 330,
         color: "Clear",
         colorHex: "#e8f1f4",
       }),
-      ...lineVariants("THM-GRN", [[10, 999], [12, 1099], [15, 1199], [20, 1299]], {
+      ...lineVariants("THM-GRN", [[10, 799], [12, 799], [15, 849], [20, 899]], {
         lengthYds: 330,
         color: "Lo-Vis Green",
         colorHex: "#5d8a6a",
@@ -206,7 +206,7 @@ export const products: SeedProduct[] = [
     species: ["WALLEYE", "SALTWATER"],
     waterClarity: ["STAINED", "MUDDY"],
     artColor: "#f0b429",
-    variants: lineVariants("SLM-GLD", [[12, 1199], [15, 1299], [20, 1399], [30, 1599]], {
+    variants: lineVariants("SLM-GLD", [[12, 949], [15, 999], [20, 1049], [30, 1199]], {
       lengthYds: 300,
       color: "Fluorescent Gold",
       colorHex: "#f0b429",
@@ -234,7 +234,7 @@ export const products: SeedProduct[] = [
         ["Smelt", "#9fb3c8"],
         ["Firetiger", "#9acd32"],
       ],
-      { weightOz: 0.25, weightLabel: '3.8" · 5 pk', priceCents: 699 },
+      { weightOz: 0.25, weightLabel: '3.8" · 5 pk', priceCents: 599 },
     ),
   },
   {
@@ -256,7 +256,7 @@ export const products: SeedProduct[] = [
         ["Black Blue", "#1d2340"],
         ["Junebug", "#3b1f4f"],
       ],
-      { weightOz: 0.3, weightLabel: '5" · 10 pk', priceCents: 849 },
+      { weightOz: 0.3, weightLabel: '5" · 10 pk', priceCents: 749 },
     ),
   },
   {
@@ -277,7 +277,7 @@ export const products: SeedProduct[] = [
         ["Green Pumpkin Orange", "#6b6b2a"],
         ["Molting Craw", "#b8643a"],
       ],
-      { weightOz: 0.1, weightLabel: '2.75" · 6 pk', priceCents: 749 },
+      { weightOz: 0.1, weightLabel: '2.75" · 6 pk', priceCents: 699 },
     ),
   },
   {
@@ -299,7 +299,7 @@ export const products: SeedProduct[] = [
         ["Chartreuse", "#c8e63a"],
         ["Olive Fleck", "#6e7d3b"],
       ],
-      { weightOz: 0.03, weightLabel: '2" · 15 pk', priceCents: 549 },
+      { weightOz: 0.03, weightLabel: '2" · 15 pk', priceCents: 499 },
     ),
   },
 
@@ -324,7 +324,7 @@ export const products: SeedProduct[] = [
         ["Sexy Shad", "#bfc9d3"],
         ["Firetiger", "#e3612a"],
       ],
-      { weightOz: 0.5, weightLabel: "1/2 oz", priceCents: 1299, stock: 35 },
+      { weightOz: 0.5, weightLabel: "1/2 oz", priceCents: 849, stock: 35 },
     ),
   },
   {
@@ -346,7 +346,7 @@ export const products: SeedProduct[] = [
         ["Perch", "#9aa83a"],
         ["Clown", "#e8d23a"],
       ],
-      { weightOz: 0.375, weightLabel: "3/8 oz", priceCents: 1099 },
+      { weightOz: 0.375, weightLabel: "3/8 oz", priceCents: 899 },
     ),
   },
   {
@@ -364,12 +364,12 @@ export const products: SeedProduct[] = [
       ...colorVariants("LRB", [["Red Crawfish", "#c0392b"], ["Gold Shad", "#d4a72c"], ["Chrome Blue", "#7d9cc0"]], {
         weightOz: 0.5,
         weightLabel: "1/2 oz",
-        priceCents: 999,
+        priceCents: 699,
       }),
       ...colorVariants("LRB", [["Red Crawfish", "#c0392b"], ["Chrome Blue", "#7d9cc0"]], {
         weightOz: 0.75,
         weightLabel: "3/4 oz",
-        priceCents: 1099,
+        priceCents: 749,
       }),
     ],
   },
@@ -395,7 +395,7 @@ export const products: SeedProduct[] = [
         ["Black", "#1b1b1b"],
         ["Bull Mullet", "#6c7f92"],
       ],
-      { weightOz: 0.625, weightLabel: "5/8 oz", priceCents: 1399, stock: 30 },
+      { weightOz: 0.625, weightLabel: "5/8 oz", priceCents: 899, stock: 30 },
     ),
   },
   {
@@ -416,7 +416,7 @@ export const products: SeedProduct[] = [
         ["Bone", "#f1ead2"],
         ["Chartreuse Shad", "#d4f53c"],
       ],
-      { weightOz: 0.25, weightLabel: "1/4 oz", priceCents: 899 },
+      { weightOz: 0.25, weightLabel: "1/4 oz", priceCents: 749 },
     ),
   },
   {
@@ -461,7 +461,7 @@ export const products: SeedProduct[] = [
         ["Firetiger Blade", "#9acd32"],
         ["Pink Silver Blade", "#f08fb0"],
       ],
-      { weightOz: 0.1, weightLabel: "17 lb · 2 pk", priceCents: 699 },
+      { weightOz: 0.1, weightLabel: "17 lb · 2 pk", priceCents: 599 },
     ).map((v) => ({ ...v, poundTest: 17 })),
   },
   {
@@ -476,8 +476,8 @@ export const products: SeedProduct[] = [
     waterClarity: ["CLEAR", "STAINED", "MUDDY"],
     artColor: "#4b5563",
     variants: [
-      { sku: "CRK-12-34", name: "3/4 oz · 12 lb leader", priceCents: 1099, stock: 40, poundTest: 12, weightOz: 0.75 },
-      { sku: "CRK-15-1", name: "1 oz · 15 lb leader", priceCents: 1199, stock: 40, poundTest: 15, weightOz: 1 },
+      { sku: "CRK-12-34", name: "3/4 oz · 12 lb leader", priceCents: 999, stock: 40, poundTest: 12, weightOz: 0.75 },
+      { sku: "CRK-15-1", name: "1 oz · 15 lb leader", priceCents: 1099, stock: 40, poundTest: 15, weightOz: 1 },
     ],
   },
   {

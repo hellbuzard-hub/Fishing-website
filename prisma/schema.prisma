@@ -142,12 +142,17 @@ model Order {
   updatedAt               DateTime    @updatedAt
   paidAt                  DateTime?
   fulfilledAt             DateTime?
+  /// Set by the webhook when a paid order needs a human (e.g. oversold stock,
+  /// amount mismatch). Surfaced in the admin dashboard.
+  needsReview             Boolean     @default(false)
+  reviewReason            String?
 
   user  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
   items OrderItem[]
 
   @@index([userId])
   @@index([status, createdAt])
+  @@index([needsReview])
 }
 
 model OrderItem {

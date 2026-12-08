@@ -53,7 +53,11 @@ export const LIMITS = {
   cartValidate: { limit: 60, windowMs: 60_000 },
 } as const;
 
-/** Best-effort client IP from proxy headers (set by Vercel / your reverse proxy). */
+/**
+ * Client IP from proxy headers. Only trustworthy behind a proxy that overwrites
+ * these headers (Vercel does). If you self-host, make sure your reverse proxy
+ * sets x-real-ip / x-forwarded-for itself rather than passing client values through.
+ */
 export function clientIp(headers: Headers): string {
   return (
     headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||

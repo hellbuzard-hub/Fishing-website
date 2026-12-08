@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Lock, Minus, Plus, ShoppingBag, Trash2, Truck, X } from "lucide-react";
 import { useCart } from "./cart-context";
+import { dispatch, getSnapshot, type ServerLine } from "./cart-store";
 import { formatCents } from "@/lib/money";
 import { MAX_QTY_PER_LINE } from "@/lib/validation";
 
@@ -15,6 +16,54 @@ export function CartDrawer() {
   const panelRef = useRef<HTMLDivElement>(null);
   const [checkingOut, setCheckingOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notices, setNotices] = useState<string[]>([]);
+
+  type PricedCart = {
+    lines: ServerLine[];
+    issues: { variantId: string; kind: "unavailable" | "quantity_reduced"; available?: number }[];
+  };
+
+  /** Apply a server-priced cart and explain any differences to the shopper. */
+  const applyServerCart = useCallback((priced: PricedCart) => {
+    const before = new Map(getSnapshot().map((l) => [l.variantId, l]));
+    const msgs: string[] = [];
+    for (const issue of priced.issues) {
+      const name = before.get(issue.variantId)?.productName ?? "An item";
+      msgs.push(
+        issue.kind === "unavailable"
+          ? `${name} is no longer available and was removed.`
+          : `${name}: only ${issue.available} left, so we updated the quantity.`,
+      );
+    }
+    for (const s of priced.lines) {
+      const old = before.get(s.variantId);
+      if (old && old.priceCents !== s.unitPriceCents) {
+        msgs.push(`${s.productName} is now ${formatCents(s.unitPriceCents)} (was ${formatCents(old.priceCents)}).`);
+      }
+    }
+    dispatch({ type: "sync", priced: priced.lines });
+    setNotices(msgs);
+  }, []);
+
+  // Re-price against the server each time the bag opens.
+  useEffect(() => {
+    if (!isOpen || getSnapshot().length === 0) return;
+    const ctrl = new AbortController();
+    fetch("/api/cart/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: getSnapshot().map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
+      }),
+      signal: ctrl.signal,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((priced: PricedCart | null) => priced && applyServerCart(priced))
+      .catch(() => {
+        /* offline / aborted: keep showing the local snapshot */
+      });
+    return () => ctrl.abort();
+  }, [isOpen, applyServerCart]);
 
   const remaining = Math.max(0, freeShippingThresholdCents - subtotalCents);
   const progress = freeShippingThresholdCents
@@ -47,7 +96,13 @@ export function CartDrawer() {
           items: lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string; cart?: PricedCart };
+      if (res.status === 409 && data.cart) {
+        applyServerCart(data.cart);
+        setError("Your bag was updated — please review it and try again.");
+        setCheckingOut(false);
+        return;
+      }
       if (!res.ok || !data.url) throw new Error(data.error ?? "Checkout is unavailable right now.");
       window.location.assign(data.url);
     } catch (e) {
@@ -125,6 +180,14 @@ export function CartDrawer() {
                 />
               </div>
             </div>
+
+            {notices.length > 0 && (
+              <ul role="status" className="space-y-1 border-b border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900">
+                {notices.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            )}
 
             {lines.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">

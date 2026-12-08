@@ -146,8 +146,10 @@ export const productInputSchema = z
         z
           .string()
           .max(300)
-          // Only same-origin paths or https URLs — blocks javascript:/data: URIs.
-          .regex(/^(\/[\w\-./]+|https:\/\/[\w\-.]+\/[\w\-./%?=&]*)$/, "Invalid image URL"),
+          // Same-origin paths only: matches the CSP (img-src 'self') and the cart's
+          // storage schema, and blocks javascript:/data:/external URLs.
+          .regex(/^\/[\w\-./]+$/, "Use an image path on this site, e.g. /products/my-lure-1.svg")
+          .refine((s) => !s.includes(".."), "Invalid image path"),
       )
       .min(1)
       .max(8),
