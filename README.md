@@ -68,6 +68,7 @@ Online store for fishing line and bait, built with Next.js 16 (App Router), Type
         ├── api/checkout/             # server-priced Stripe Checkout Session (rate limited)
         ├── api/webhooks/stripe/      # signature-verified, idempotent order fulfillment
         ├── (store)/account/          # login, register, order history, sign out (server actions)
+        ├── sitemap.ts, robots.ts     # storefront URLs; /admin, /account, /checkout and /api disallowed
         ├── forbidden.tsx             # 403 page for signed-in users who aren't admins
         └── admin/                    # back office: requireAdmin() on every page and action
             ├── page.tsx              # dashboard: revenue, ready to ship, needs review, low stock
@@ -101,7 +102,19 @@ npm run db:seed                  # load the catalog and create the admin user
 npm run dev
 ```
 
-Other scripts: `npm run art` rebuilds the product SVGs, `npm run db:studio` opens Prisma Studio, `npm run typecheck` runs the TypeScript compiler, and `npm run lint` runs ESLint.
+Other scripts: `npm run art` rebuilds the product SVGs, `npm run db:studio` opens Prisma Studio, `npm run typecheck` generates route types and runs the TypeScript compiler, and `npm run lint` runs ESLint.
+
+### Tests
+
+| Command | What it covers | Needs |
+| --- | --- | --- |
+| `npm run test:unit` | zod schemas, the redirect guard, the cart reducer, variant selection, rate limiting and shipping rules (Node's built-in test runner) | nothing |
+| `npm run test:checkout` | 36 API and webhook checks: server-side pricing, 409 on changed carts, signature checks, idempotency, oversell and refund handling | a running server and a local database |
+| `npm run test:e2e` | 28 browser checks of accounts and the back office, including replaying an admin action without admin rights | the same, plus Playwright with Chromium |
+
+For the last two, build and start the server with fake Stripe keys first: `STRIPE_SECRET_KEY=sk_test_dummy_not_real STRIPE_WEBHOOK_SECRET=whsec_local_test_secret PORT=3123 npm start`. Both refuse to run against a non-local `DATABASE_URL` and delete only the rows they create.
+
+**CI.** `.github/workflows/ci.yml` runs on every push and pull request. It starts Postgres 16, migrates and seeds it, then runs lint, typecheck, unit tests and the build, then both server test suites. It uses throwaway credentials and fake Stripe keys; no repository secrets are needed.
 
 ### Accounts and the back office (step 5)
 

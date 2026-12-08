@@ -1,7 +1,7 @@
 "use client";
 
 import { z } from "zod";
-import { idSchema, MAX_CART_LINES, MAX_QTY_PER_LINE } from "@/lib/validation";
+import { idSchema, isSameOriginPath, MAX_CART_LINES, MAX_QTY_PER_LINE } from "@/lib/validation";
 
 /**
  * Guest cart persisted in localStorage, exposed as an external store for
@@ -18,7 +18,7 @@ const storedLineSchema = z.object({
   slug: z.string().max(80),
   productName: z.string().max(120),
   variantName: z.string().max(80),
-  image: z.string().max(300).regex(/^\/[\w\-./]+$/), // same-origin paths only
+  image: z.string().max(300).refine(isSameOriginPath), // same-origin paths only
   priceCents: z.number().int().nonnegative(),
 });
 const storedCartSchema = z.array(storedLineSchema).max(MAX_CART_LINES);
@@ -80,7 +80,7 @@ export function cartReducer(state: CartLine[], action: CartAction): CartLine[] {
             slug: s.slug,
             productName: s.productName,
             variantName: s.variantName,
-            image: /^\/[\w\-./]+$/.test(s.image) ? s.image : l.image,
+            image: isSameOriginPath(s.image) ? s.image : l.image,
             priceCents: s.unitPriceCents,
             quantity: clampQty(s.quantity),
           },

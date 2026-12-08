@@ -10,6 +10,13 @@ import {
 
 // ─────────── primitives ───────────
 
+/**
+ * A path on this site such as `/products/x-1.svg`. Rejects `//host/...`
+ * (protocol-relative, i.e. another origin), `..` segments, schemes and
+ * anything outside a conservative character set.
+ */
+export const isSameOriginPath = (s: string) => /^\/(?!\/)[\w\-./]+$/.test(s) && !s.includes("..");
+
 /** cuid-style ids produced by Prisma @default(cuid()). */
 export const idSchema = z
   .string()
@@ -148,8 +155,7 @@ export const productInputSchema = z
           .max(300)
           // Same-origin paths only: matches the CSP (img-src 'self') and the cart's
           // storage schema, and blocks javascript:/data:/external URLs.
-          .regex(/^\/[\w\-./]+$/, "Use an image path on this site, e.g. /products/my-lure-1.svg")
-          .refine((s) => !s.includes(".."), "Invalid image path"),
+          .refine(isSameOriginPath, "Use an image path on this site, e.g. /products/my-lure-1.svg"),
       )
       .min(1)
       .max(8),

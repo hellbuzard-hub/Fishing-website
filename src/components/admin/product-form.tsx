@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CheckCircle2, Copy, Loader2, Plus, Trash2 } from "lucide-react";
 import { BAIT_TYPES, CATEGORIES, LINE_TYPES, SPECIES, WATER_CLARITY, label, type Category } from "@/lib/catalog";
-import { productInputSchema } from "@/lib/validation";
+import { isSameOriginPath, productInputSchema } from "@/lib/validation";
 import { saveProduct } from "@/app/admin/actions";
 
 export type ProductFormValues = {
@@ -309,7 +309,7 @@ export function ProductForm({
           </div>
           <div className="flex gap-2">
             {images.slice(0, 4).map((src) =>
-              /^\/[\w\-./]+$/.test(src) && !src.includes("..") ? (
+              isSameOriginPath(src) ? (
                 <Image key={src} src={src} alt="" width={72} height={72} unoptimized className="size-18 rounded-lg bg-slate-100 object-cover ring-1 ring-slate-200" />
               ) : null,
             )}
