@@ -10,7 +10,7 @@ Online store for fishing line and bait, built with Next.js 16 (App Router), Type
 | 2 | Database schema, migration and seed data | ✅ done |
 | 3 | Storefront: hero, Gear Finder, product grid, PDP, slide-out cart | ✅ done |
 | 4 | Cart validation API, Stripe Checkout, webhook | ✅ done; tested offline, needs real Stripe test keys for a live run |
-| 5 | Protected `/admin` inventory and orders dashboard, customer login/register | ⏳ next |
+| 5 | Protected `/admin` inventory and orders dashboard, customer login/register | ✅ done |
 
 ## Folder structure
 
@@ -67,23 +67,28 @@ Online store for fishing line and bait, built with Next.js 16 (App Router), Type
         ├── api/cart/validate/        # re-prices the cart from the DB (bag calls it on open)
         ├── api/checkout/             # server-priced Stripe Checkout Session (rate limited)
         ├── api/webhooks/stripe/      # signature-verified, idempotent order fulfillment
-        │
-        │  ── coming in step 5 ──
-        ├── (store)/account/          # login, register, order history
-        └── admin/                    # inventory CRUD and orders (requireAdmin on every page)
+        ├── (store)/account/          # login, register, order history, sign out (server actions)
+        ├── forbidden.tsx             # 403 page for signed-in users who aren't admins
+        └── admin/                    # back office: requireAdmin() on every page and action
+            ├── page.tsx              # dashboard: revenue, ready to ship, needs review, low stock
+            ├── actions.ts            # saveProduct, markOrderFulfilled, resolveOrderReview
+            ├── products/             # inventory list with search, new and edit forms
+            └── orders/               # filterable order list and order detail
 ```
 
 ## Security model
 
 - **RBAC.** Each user has a `role` (`CUSTOMER` or `ADMIN`) that is carried in a signed JWT. `proxy.ts` blocks `/admin` for anyone who isn't an admin. Every admin page, server action and API route also calls `requireAdmin()` or `getAdminSession()`, so a mistake in the proxy matcher can't expose them.
-- **Validation.** Every input goes through a zod schema in `src/lib/validation`. Free text is stripped of control characters and `<` and `>`. Image URLs must be same-origin paths or `https:` URLs. All queries go through Prisma, which parameterises them; never use `$queryRawUnsafe`.
+- **Validation.** Every input goes through a zod schema in `src/lib/validation`. Free text is stripped of control characters and `<` and `>`. Image URLs must be same-origin paths (for example `/products/x.svg`), which matches the CSP's `img-src 'self'`. Post-login redirects are reduced to a same-origin path, so `callbackUrl` can't be used as an open redirect. All queries go through Prisma, which parameterises them; never use `$queryRawUnsafe`.
 - **Payments.** The browser sends only `variantId` and `quantity`. The server reads prices from `ProductVariant.priceCents`. Payment happens on Stripe's hosted Checkout page, so card data never reaches this server. Webhooks are verified with `stripe.webhooks.constructEvent`, and the `StripeEvent` table stops a resent event from being processed twice.
 - **Checkout flow.** `/api/checkout` re-prices the cart and returns 409 with the updated bag if anything changed. Otherwise it saves a `PENDING` order snapshot and creates the Checkout Session with an idempotency key. The webhook marks the order `PAID` only after a verified `checkout.session.completed` (or `async_payment_succeeded`). It reduces stock with a conditional update so stock can't go negative, and if the amount charged doesn't match the order or an item is oversold, it marks the order `needsReview` instead of failing quietly.
 - **CSRF.** JSON endpoints that use cookies require a same-origin `Origin` header. The webhook has no such check because its signature serves as authentication.
 - **Database constraints.** `CHECK` constraints reject negative stock, prices below one cent, and empty order quantities.
-- **Rate limits.** Login allows 5 attempts per minute, counted separately per IP and per email. Checkout allows 10 requests per minute. The current store is in memory, so on serverless or multi-instance hosting, replace it with Redis or Upstash.
+- **Rate limits.** Login allows 5 attempts per minute, counted separately per IP and per email; registration allows 5 per minute per IP. Checkout allows 10 requests per minute. The current store is in memory, so on serverless or multi-instance hosting, replace it with Redis or Upstash.
 - **Headers.** `next.config.ts` sets a strict CSP (no third-party script origins, `frame-ancestors 'none'`, `object-src 'none'`), HSTS, nosniff, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`, and turns on SRI hashes for scripts. See the comment there for moving to nonce-based CSP.
 - **Login hardening.** A missing user gets the same bcrypt comparison as a wrong password, so response times don't reveal which emails have accounts.
+- **Admin writes.** Server actions are public POST endpoints, so each admin action calls `requireAdmin()` itself; replaying an admin action with a customer's cookies, or none, changes nothing (covered by the end-to-end test). Product saves run in one transaction, check that every submitted variant id belongs to that product, and refuse duplicate slugs and SKUs. A removed variant that has been ordered is hidden instead of deleted. "Mark as shipped" only moves `PAID` orders, so a refund that arrives at the same moment wins.
+- **Accounts.** Self-registration always creates a `CUSTOMER`; the role is never read from the form. A duplicate email gets a neutral message.
 - **Secrets.** Secrets are read from `.env.local` only and validated by `src/lib/env.ts`. A missing secret makes the request that needs it fail immediately with an error.
 
 ## Getting started
@@ -98,6 +103,13 @@ npm run dev
 
 Other scripts: `npm run art` rebuilds the product SVGs, `npm run db:studio` opens Prisma Studio, `npm run typecheck` runs the TypeScript compiler, and `npm run lint` runs ESLint.
 
+### Accounts and the back office (step 5)
+
+- Sign in at `/account/login` with the seeded admin (`SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`), then open `/admin`. To make another user an admin, change their `role` to `ADMIN` in Prisma Studio.
+- Customers register at `/account/register`. `/account` lists their paid, shipped and refunded orders. Orders link to an account when the shopper is signed in at checkout.
+- **Inventory.** Edit details, categories, species and water clarity, image paths, and a table of variants (SKU, price, stock, lb test, yards, ounces, color). New products start hidden. Saving expires the `catalog` cache tag with `updateTag`, so the storefront shows the change on the next request.
+- **Orders.** Filter by to ship, needs review, shipped, refunded, unpaid or cancelled, and search by email or order number. An order page shows items, totals, the shipping address and a timeline. From there you can mark it shipped or resolve a review flag; the resolution is appended to the review note with the admin's email and time. Refunds are made in the Stripe Dashboard, and the `charge.refunded` webhook updates the order.
+
 ### Stripe setup (step 4)
 
 1. Put your test keys in `.env.local`: `STRIPE_SECRET_KEY=sk_test_…`.
@@ -111,8 +123,10 @@ Sales tax isn't calculated yet. Turn on Stripe Tax and add `automatic_tax: { ena
 
 - **The first request for an unknown product URL returns 200.** It shows the not-found page and carries `noindex`, and later requests return 404. This is a side effect of Partial Prerendering serving the app shell first.
 - **Rate limits are kept in memory per server instance.** Use Redis or Upstash when running multiple instances.
-- **The Account link leads to a missing page until step 5** (login, register and order history).
+- **One stale view after a cold start.** If a product page hasn't been requested since the server started, the first request after an admin edit can still get the build-time copy; the next request is fresh. Checkout always reprices from the database, so this never affects what a customer pays.
+- **Signed-in customers who open `/admin` are sent to the login page** (the proxy's response), so they can switch to an admin account. `forbidden.tsx` is the fallback if the proxy is ever bypassed.
+- **No password reset or email verification yet.** These need an email provider.
 
-**Builds need the database.** Product pages and the home page are prerendered at build time from Postgres, so `DATABASE_URL` must be reachable when `npm run build` runs. Catalog data is cached for up to an hour; the admin dashboard will invalidate the `catalog` cache tag whenever inventory changes.
+**Builds need the database.** Product pages and the home page are prerendered at build time from Postgres, so `DATABASE_URL` must be reachable when `npm run build` runs. Catalog data is cached for up to an hour; admin saves expire the `catalog` cache tag immediately.
 
 **Supabase.** Use the pooled connection string as `DATABASE_URL`. Auth is handled by Auth.js, so Supabase serves only as Postgres.

@@ -17,6 +17,14 @@ const getDummyHash = () => (dummyHash ??= bcrypt.hashSync(crypto.randomUUID(), 1
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+  logger: {
+    // Failed sign-ins are expected traffic; don't dump a stack trace for each
+    // (and never log the submitted credentials). Real errors still log.
+    error(error) {
+      if (error instanceof CredentialsSignin) return;
+      console.error(`[auth] ${error.name}: ${error.message}`);
+    },
+  },
   providers: [
     Credentials({
       credentials: {

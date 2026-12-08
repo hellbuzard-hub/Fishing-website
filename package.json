@@ -15,7 +15,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "test:checkout": "node scripts/test-checkout.mjs"
+    "test:checkout": "node scripts/test-checkout.mjs",
+    "test:e2e": "node scripts/test-e2e.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

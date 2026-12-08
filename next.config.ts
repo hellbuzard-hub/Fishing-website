@@ -50,6 +50,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     sri: { algorithm: "sha256" },
+    // Enables forbidden()/unauthorized() — used by requireAdmin().
+    authInterrupts: true,
   },
   turbopack: {
     rules: {
